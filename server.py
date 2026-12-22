@@ -456,6 +456,25 @@ class Handler(SimpleHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(body)
 
+    def request_rejection(self, *, require_json=False):
+        port = self.server.server_port
+        if self.headers.get("Host") not in (f"127.0.0.1:{port}", f"localhost:{port}"):
+            return 403, "Host is not allowed"
+        origin = self.headers.get("Origin")
+        allowed_origins = (f"http://127.0.0.1:{port}", f"http://localhost:{port}")
+        if origin is not None and origin not in allowed_origins:
+            return 403, "Origin is not allowed"
+        fetch_site = self.headers.get("Sec-Fetch-Site")
+        if fetch_site is not None and fetch_site not in ("same-origin", "none"):
+            return 403, "Sec-Fetch-Site is not allowed"
+        if require_json:
+            content_type = self.headers.get("Content-Type", "")
+            if not re.fullmatch(
+                    r"\s*application/json\s*(?:;\s*charset\s*=\s*(?:\"[^\"]*\"|[^;\s]+)\s*)?",
+                    content_type, re.IGNORECASE):
+                return 415, "Content-Type must be application/json"
+        return None
+
     def read_json_body(self, limit):
         try:
             length = int(self.headers.get("Content-Length", "0"))
@@ -470,6 +489,10 @@ class Handler(SimpleHTTPRequestHandler):
             raise BadRequest(f"request must be UTF-8 JSON: {exc}") from exc
 
     def do_GET(self):
+        rejection = self.request_rejection()
+        if rejection:
+            self.send_json(rejection[0], {"error": rejection[1]})
+            return
         parsed = urllib.parse.urlsplit(self.path)
         if parsed.path == "/api/workspace":
             workspace = self.server.workspace
@@ -502,6 +525,10 @@ class Handler(SimpleHTTPRequestHandler):
             super().do_GET()
 
     def do_POST(self):
+        rejection = self.request_rejection(require_json=True)
+        if rejection:
+            self.send_json(rejection[0], {"error": rejection[1]})
+            return
         if self.path == "/api/import":
             try:
                 data = self.read_json_body(MAX_IMPORT_BODY)

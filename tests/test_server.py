@@ -41,9 +41,12 @@ class ServerTests(unittest.TestCase):
         self.thread.join(timeout=2)
         self.temp.cleanup()
 
-    def request(self, path, data=None):
+    def request(self, path, data=None, headers=None):
+        request_headers = dict(headers or {})
+        if data is not None:
+            request_headers.setdefault("Content-Type", "application/json")
         req = Request(self.url + path, data=json.dumps(data).encode() if data else None,
-                      headers={"Content-Type": "application/json"} if data else {})
+                      headers=request_headers)
         try:
             with urlopen(req, timeout=2) as res:
                 body = res.read()
@@ -55,6 +58,38 @@ class ServerTests(unittest.TestCase):
         self.assertEqual(self.server.server_address[0], "127.0.0.1")
         status, data = self.request("/api/workspace")
         self.assertEqual(status, 200)
+
+    def test_rejects_non_json_posts_before_writes_or_cli_calls(self):
+        before = set(self.root.rglob("*"))
+        with patch("server.subprocess.run") as run:
+            for path, body in (("/api/import", {"files": [{"name": "new.json", "content": "{}"}]}),
+                               ("/api/run", {"kind": "audit", "config": "configs/c.json",
+                                              "cases": "cases/c.json", "traces": "traces/t.json"})):
+                req = Request(self.url + path, data=json.dumps(body).encode(),
+                              headers={"Content-Type": "text/plain"})
+                with self.assertRaises(HTTPError) as caught:
+                    urlopen(req, timeout=2)
+                self.assertEqual(caught.exception.code, 415)
+            run.assert_not_called()
+        self.assertEqual(set(self.root.rglob("*")), before)
+
+    def test_rejects_cross_origin_posts_and_accepts_same_origin_json(self):
+        import_body = {"files": [{"name": "same.json", "content": "{}"}]}
+        for origin in (f"http://127.0.0.1:{self.server.server_port + 1}", "https://example.com", "null"):
+            status, _ = self.request("/api/import", import_body, {"Origin": origin})
+            self.assertEqual(status, 403)
+            self.assertFalse((self.root / ".ui-runs" / "imports").exists())
+        status, result = self.request("/api/import", import_body,
+                                      {"Origin": self.url, "Content-Type": "application/json; charset=utf-8"})
+        self.assertEqual(status, 200)
+        self.assertEqual(result["files"][0]["name"], "same.json")
+
+    def test_rejects_invalid_host_and_fetch_site(self):
+        body = {"files": [{"name": "blocked.json", "content": "{}"}]}
+        for headers in ({"Host": "127.0.0.1:1"}, {"Sec-Fetch-Site": "cross-site"}):
+            status, _ = self.request("/api/import", body, headers)
+            self.assertEqual(status, 403)
+        self.assertFalse((self.root / ".ui-runs" / "imports").exists())
 
     def test_legacy_workspace_constructor_and_api_remain_compatible(self):
         self.assertEqual(server.Workspace(self.root).root, self.root.resolve())
