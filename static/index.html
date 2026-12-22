@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>agent-gate · 本地诊断台</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand"><span class="brand-mark">ag</span><div><h1>agent-gate · 诊断台</h1><p>门禁失败与轨迹排查</p></div></div>
+      <div class="workspace-lock"><div class="lock-label"><span class="lock-dot"></span><span id="workspace-state">锁定工作区</span><span class="readonly-badge">只读</span></div><code id="workspace">读取中…</code></div>
+    </div>
+  </header>
+  <main>
+    <section class="control-row" aria-label="报告和重跑控制">
+      <div class="control-group browse-group">
+        <div class="group-heading"><div><span class="eyebrow">BROWSE</span><h2>浏览已有数据</h2></div><div class="import-tools"><span class="group-note">选择不会运行 CLI</span><button id="import-button" class="button outline import-button" type="button">导入 / 拖拽文件</button><input id="import-files" type="file" accept=".json,.jsonl,application/json" multiple hidden></div></div>
+        <div class="control-fields browse-fields">
+          <label>当前报告<select id="current"></select></label>
+          <label>基线<select id="baseline"></select></label>
+          <label>轨迹<select id="traces"></select></label>
+        </div>
+        <div id="import-status" class="import-status" role="status"></div>
+      </div>
+      <div class="control-group rerun-group">
+        <div class="group-heading"><div><span class="eyebrow">ON DEMAND</span><h2>按需重跑</h2></div><span id="busy" class="run-state" hidden><span class="spinner"></span>运行中 · 重跑按钮已锁定</span></div>
+        <div class="control-fields rerun-fields">
+          <label>配置<select id="config"></select></label>
+          <label>用例<select id="cases"></select></label>
+          <div class="run-actions"><button id="audit" class="button primary">重跑 Audit</button><button id="diff" class="button outline">重跑 Diff</button></div>
+        </div>
+        <div id="browse-only" class="browse-only" hidden>未配置 <code>--agent-gate</code>，当前仅支持浏览</div>
+        <div id="notice" class="run-output" role="status"></div>
+      </div>
+    </section>
+    <section id="error" class="error-banner" hidden><div><b>运行未完成</b><p id="error-text"></p></div><button id="retry" class="button outline">重试上次操作</button></section>
+
+    <section class="stats" aria-label="报告指标">
+      <article class="stat-card"><span class="stat-label">门禁状态</span><strong id="stat-blockers" class="stat-number">—</strong><span id="stat-blocker-hint" class="stat-hint">阻断失败</span></article>
+      <article class="stat-card"><span class="stat-label">基线退化</span><strong id="stat-regressed" class="stat-number">—</strong><span class="stat-hint">条断言</span></article>
+      <article class="stat-card"><span class="stat-label">已恢复</span><strong id="stat-recovered" class="stat-number">—</strong><span class="stat-hint">条断言</span></article>
+      <article class="stat-card"><span class="stat-label">用例总数</span><strong id="stat-cases" class="stat-number">—</strong><span class="stat-hint">当前报告</span></article>
+    </section>
+
+    <section class="workspace-grid">
+      <aside class="panel case-panel">
+        <div class="panel-heading"><div><span class="eyebrow">TRIAGE</span><h2>优先排查</h2></div><span id="case-count" class="count-badge">0 条</span></div>
+        <nav class="filter-tabs" aria-label="用例筛选">
+          <button class="filter-tab active" data-filter="all">全部</button>
+          <button class="filter-tab" data-filter="blocker">阻断失败</button>
+          <button class="filter-tab" data-filter="regressed">基线退化</button>
+          <button class="filter-tab" data-filter="diagnostic">有告警</button>
+        </nav>
+        <div id="case-list" class="case-list"></div>
+      </aside>
+
+      <section class="panel detail-panel">
+        <div id="detail-empty" class="detail-empty"><span class="empty-icon">⌕</span><h2>选择报告开始排查</h2><p>有报告时会自动选中优先级最高的用例。</p></div>
+        <div id="detail-content" hidden>
+          <header class="detail-heading">
+            <div class="detail-heading-row"><div id="case-badges" class="badges"></div><span id="case-position" class="case-position"></span></div>
+            <h2 id="case-title"></h2><p id="case-subtitle"></p>
+          </header>
+          <div class="detail-grid">
+            <section class="subpanel assertions-panel">
+              <div class="subpanel-heading"><div><h3>全部断言</h3><p>失败优先 · 选择断言联动轨迹</p></div><span id="assertion-count" class="count-badge"></span></div>
+              <div id="assertions" class="assertion-list"></div>
+            </section>
+            <section class="subpanel trace-panel">
+              <div class="subpanel-heading"><div><h3>用例轨迹</h3><p id="trace-caption">工具调用与检索结果分别列出</p></div><span id="trace-count" class="count-badge"></span></div>
+              <div id="trace-boundary" class="trace-boundary" hidden></div>
+              <div id="trace-content" class="trace-content"></div>
+              <div id="trace-warning" class="trace-warning" hidden>历史轨迹可能未经脱敏。自由文本中的全部秘密无法被可靠识别；展开详情前请留意原文内容。</div>
+            </section>
+          </div>
+        </div>
+      </section>
+    </section>
+  </main>
+  <div id="drop-overlay" class="drop-overlay" hidden><div><strong>松开以导入文件</strong><span>支持多个 .json / .jsonl 文件</span></div></div>
+  <script src="/app.js" defer></script>
+</body>
+</html>

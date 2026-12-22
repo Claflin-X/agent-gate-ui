@@ -1,0 +1,39 @@
+# Python 缓存与编译产物
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+
+# 虚拟环境与工具缓存
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Audit / Diff 重跑生成的隔离产物（README: demo-workspace/.ui-runs/<run-id>/）
+.ui-runs/
+
+# 本地环境变量与密钥 —— 不入库
+.env
+.env.*
+!.env.example
+*.local
+*.pem
+*.key
+*.p12
+*.pfx
+id_rsa*
+id_dsa*
+credentials*.json
+secrets*.json
+token*.txt
+
+# 本机 CLI 工具二进制（README 中由 Read-Host 输入的 agent-gate.pyz）
+*.pyz
+
+# 编辑器与系统文件
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

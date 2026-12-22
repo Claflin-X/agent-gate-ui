@@ -1,0 +1,4 @@
+{"case_id":"blocker_multi","tool_calls":[{"name":"search","arguments":{"query":"demo"}},{"name":"lookup","arguments":{"id":"doc-17"}}],"retrieved_ids":["doc-17"],"output":"A historical trace may include token=demo-placeholder-secret; this is synthetic only.","metrics":{"steps":2}}
+{"case_id":"recovered","tool_calls":[],"retrieved_ids":[],"output":"The service is ready.","metrics":{"steps":0}}
+{"case_id":"diagnostic_warning","tool_calls":[{"name":"lookup","arguments":{"id":"doc-17"}}],"retrieved_ids":["doc-17"],"output":"Diagnostic example.","metrics":{"steps":1}}
+{"case_id":"healthy","tool_calls":[{"name":"lookup","arguments":{"id":"doc-17"}}],"retrieved_ids":["doc-17"],"output":"healthy","metrics":{"steps":1}}

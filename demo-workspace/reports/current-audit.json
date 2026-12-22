@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "cases": [
+    {"case_id":"blocker_multi","passed":false,"blocker_failed":2,"diagnostic_failed":0,"assertions":[
+      {"rule":"must_call","severity":"blocker","passed":false,"expected":["missing_tool"],"actual":["search","lookup"],"message":"missing: ['missing_tool']"},
+      {"rule":"must_contain","severity":"blocker","passed":false,"expected":["approved phrase"],"actual":"Historical trace with authorization=demo-unsafe-fixture-string","message":"missing phrase in output"}]},
+    {"case_id":"diagnostic_warning","passed":true,"blocker_failed":0,"diagnostic_failed":1,"assertions":[
+      {"rule":"must_call","severity":"diagnostic","passed":false,"expected":["summarize"],"actual":["lookup"],"message":"missing: ['summarize']"}]},
+    {"case_id":"healthy","passed":true,"blocker_failed":0,"diagnostic_failed":0,"assertions":[
+      {"rule":"must_call","severity":"blocker","passed":true,"expected":["lookup"],"actual":["lookup"],"message":"ok"},
+      {"rule":"must_retrieve_ids","severity":"blocker","passed":true,"expected":["doc-17"],"actual":["doc-17"],"message":"ok"}]},
+    {"case_id":"recovered","passed":true,"blocker_failed":0,"diagnostic_failed":0,"assertions":[
+      {"rule":"must_contain","severity":"blocker","passed":true,"expected":["ready"],"actual":"The service is ready.","message":"ok"}]}
+  ]
+}

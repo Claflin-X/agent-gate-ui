@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "cases": [
+    {"case_id":"blocker_multi","passed":true,"blocker_failed":0,"diagnostic_failed":0,"assertions":[
+      {"rule":"must_call","severity":"blocker","passed":true,"expected":["lookup"],"actual":["search","lookup"],"message":"ok"},
+      {"rule":"must_contain","severity":"blocker","passed":true,"expected":["approved phrase"],"actual":"approved phrase","message":"ok"}]},
+    {"case_id":"diagnostic_warning","passed":true,"blocker_failed":0,"diagnostic_failed":1,"assertions":[
+      {"rule":"must_call","severity":"diagnostic","passed":false,"expected":["summarize"],"actual":["lookup"],"message":"missing"}]},
+    {"case_id":"healthy","passed":true,"blocker_failed":0,"diagnostic_failed":0,"assertions":[
+      {"rule":"must_call","severity":"blocker","passed":true,"expected":["lookup"],"actual":["lookup"],"message":"ok"},
+      {"rule":"must_retrieve_ids","severity":"blocker","passed":true,"expected":["doc-17"],"actual":["doc-17"],"message":"ok"}]},
+    {"case_id":"recovered","passed":false,"blocker_failed":1,"diagnostic_failed":0,"assertions":[
+      {"rule":"must_contain","severity":"blocker","passed":false,"expected":["ready"],"actual":"not ready","message":"missing"}]}
+  ]
+}

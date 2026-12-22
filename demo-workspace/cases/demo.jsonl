@@ -1,0 +1,4 @@
+{"case_id":"blocker_multi","rules":{"must_call":["lookup"],"must_contain":["approved phrase"]}}
+{"case_id":"recovered","rules":{"must_contain":["ready"]}}
+{"case_id":"diagnostic_warning","rules":{"must_call":["summarize"]},"rule_severity":{"must_call":"diagnostic"}}
+{"case_id":"healthy","rules":{"must_call":["lookup"],"must_retrieve_ids":["doc-17"]}}
